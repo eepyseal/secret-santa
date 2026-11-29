@@ -75,7 +75,18 @@ export default function Home() {
   //ui!!!! :DDDD
   return (
     <main className="max-w-xl mx-auto p-6">
-      <h1 className="text-3xl font-bold mb-6">secret santa helper</h1>
+      <div className="text-center mb-8">
+        <img
+          src="/logo.png"
+          alt="my secret santa"
+          className="w-64 h-auto mx-auto"
+          style={{ imageRendering: "pixelated" }}
+        />
+      </div>
+      <div className="space-y-3 ">
+        <h2 className="text-xl font-semibold">event details</h2>
+      </div>
+
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* event details*/}
         <div className="space-y-3">
