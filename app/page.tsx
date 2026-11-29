@@ -76,7 +76,7 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-[#f5ebe0] text-[#4a3525] py-12 px-4">
       <main className="max-w-xl mx-auto p-6">
-        <div className="text-center mb-8">
+        <div className="text-center -mb-8 -mt-8">
           <img
             src="/logo.png"
             alt="my secret santa"
