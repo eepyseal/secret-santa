@@ -1,7 +1,4 @@
 import { NextResponse } from "next/server";
-import { Resend } from "resend";
-
-const resend = new Resend(process.env.RESEND_API_KEY);
 
 interface Participant {
   name: string;
@@ -39,23 +36,42 @@ export async function POST(request: Request) {
 
     //sends email
     for (const match of assignments) {
-      await resend.emails.send({
-        from: "secret santa <onboarding@resend.dev>",
-        to: match.giver.email,
-        subject: `your secret santa for ${groupName || "our gift exchange"}`,
-        html: `
-                <div style="font-family: sans-serif; line-height: 1;">
-                    <h2>merry christmas, ${match.giver.name}!</h2>
-                    <p>the secret santa draw for ${groupName || "the group"} is here!!</p>
-                    <p style="font-size: 18px; background: #f4f4f5; padding: 12px; border-radius: 8px;">you're buying a gift for: <strong>${match.recipient.name}</strong></p>
-                    <ul>
-                        <li>budget: ${budget || "not specified"}</li>
-                        <li>exchange date: ${exchangeDate || "to be decided..."}</li>
-                    </ul>
-                    <p>not a word to anyone!!!</p>
-                </div>`,
+      const response = await fetch("https://brevo.com", {
+        method: "POST",
+        headers: {
+          accept: "application/json",
+          "api-key": process.env.vercel_secret_santa!,
+          "content-type": "application/json",
+        },
+
+        body: JSON.stringify({
+          sender: { name: "secret santa", email: "ningwaverse@gmail.com" },
+          to: [{ email: match.giver.email, name: match.giver.name }],
+          subject: `your secret santa for ${groupName || "our gift exchange"},`,
+          htmlContent: `
+            <div style="font=family: sans-serif; line-height: 1.5;">
+              <h2>merry christmas, ${match.giver.name}!</h2>
+              <p>the secret santa draw for ${groupName || "the group"} is here!!</p>
+              <p style="font-size: 18px; background: #f4f4f5; padding: 12px; border-radius: 8px;">
+              you're buying a gift for: <strong>${match.recipient.name}</strong>
+              </p>
+              <ul>
+                <li>budget: ${budget || "not specified"}</li>
+                <li>exchange date: ${exchangeDate || "to be decided..."}</li>
+              </ul>
+              <p>not a word to anyone!!!</p>
+            </div>
+          `,
+        }),
       });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        console.error("Brevo API error", errorData);
+        throw new Error("Failed to send email via Brevo");
+      }
     }
+
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("secret santa error: ", error);
