@@ -36,7 +36,7 @@ export async function POST(request: Request) {
 
     //sends email
     for (const match of assignments) {
-      const response = await fetch("https://brevo.com", {
+      const response = await fetch("https://api.brevo.com/v3/smtp/email", {
         method: "POST",
         headers: {
           accept: "application/json",
